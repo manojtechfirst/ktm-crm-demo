@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KTM CRM System</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #FF6B00;
+    --orange-dark: #CC5500;
+    --black: #0A0A0A;
+    --dark: #141414;
+    --card: #1C1C1C;
+    --card2: #242424;
+    --border: #2E2E2E;
+    --text: #E8E8E8;
+    --muted: #888;
+    --white: #fff;
+    --green: #22C55E;
+    --red: #EF4444;
+    --blue: #3B82F6;
+    --purple: #8B5CF6;
+    --teal: #14B8A6;
+    --gold: #F59E0B;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--black); color: var(--text); font-family: 'Barlow', sans-serif; min-height: 100vh; overflow-x: hidden; }
+
+  /* SIDEBAR */
+  .sidebar { position: fixed; left: 0; top: 0; width: 220px; height: 100vh; background: var(--dark); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 100; }
+  .logo { padding: 20px 16px; border-bottom: 1px solid var(--border); }
+  .logo-text { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: 2px; color: var(--orange); }
+  .logo-sub { font-size: 10px; letter-spacing: 4px; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
+  .nav { flex: 1; padding: 12px 0; overflow-y: auto; }
+  .nav-section { padding: 8px 16px 4px; font-size: 10px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 16px; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--muted); transition: all 0.15s; border-left: 3px solid transparent; }
+  .nav-item:hover { color: var(--text); background: rgba(255,107,0,0.06); }
+  .nav-item.active { color: var(--orange); border-left-color: var(--orange); background: rgba(255,107,0,0.08); }
+  .nav-item .icon { width: 18px; text-align: center; font-size: 15px; }
+  .nav-badge { margin-left: auto; background: var(--orange); color: white; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 10px; }
+
+  /* MAIN */
+  .main { margin-left: 220px; min-height: 100vh; }
+  .topbar { height: 56px; background: var(--dark); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 24px; gap: 16px; position: sticky; top: 0; z-index: 50; }
+  .topbar-title { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 700; letter-spacing: 1px; flex: 1; }
+  .btn { padding: 7px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; font-family: 'Barlow', sans-serif; letter-spacing: 0.3px; }
+  .btn-primary { background: var(--orange); color: white; }
+  .btn-primary:hover { background: var(--orange-dark); }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn-outline:hover { border-color: var(--orange); color: var(--orange); }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+  .btn-success { background: var(--green); color: white; }
+  .btn-danger { background: var(--red); color: white; }
+
+  /* CONTENT VIEWS */
+  .view { display: none; padding: 24px; animation: fadeIn 0.2s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* DASHBOARD */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; position: relative; overflow: hidden; }
+  .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .stat-card.orange::before { background: var(--orange); }
+  .stat-card.green::before { background: var(--green); }
+  .stat-card.blue::before { background: var(--blue); }
+  .stat-card.purple::before { background: var(--purple); }
+  .stat-label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .stat-value { font-family: 'Barlow Condensed', sans-serif; font-size: 34px; font-weight: 700; line-height: 1; }
+  .stat-change { font-size: 12px; color: var(--green); margin-top: 4px; }
+  .stat-icon { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 32px; opacity: 0.12; }
+
+  /* PIPELINE */
+  .pipeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+  .pipeline-col { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .pipeline-header { padding: 12px 16px; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; }
+  .pipeline-header.req { background: rgba(59,130,246,0.15); color: var(--blue); }
+  .pipeline-header.quot { background: rgba(245,158,11,0.15); color: var(--gold); }
+  .pipeline-header.won { background: rgba(34,197,94,0.15); color: var(--green); }
+  .pipeline-header.lost { background: rgba(239,68,68,0.15); color: var(--red); }
+  .pipeline-count { background: var(--card2); padding: 1px 8px; border-radius: 10px; font-size: 11px; color: var(--text); }
+  .pipeline-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; min-height: 120px; }
+  .deal-card { background: var(--card2); border: 1px solid var(--border); border-radius: 7px; padding: 10px 12px; cursor: pointer; transition: border-color 0.15s; }
+  .deal-card:hover { border-color: var(--orange); }
+  .deal-name { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  .deal-meta { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
+  .deal-amount { font-size: 12px; color: var(--orange); font-weight: 600; }
+
+  /* TABLE */
+  .table-container { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .table-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+  .table-title { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: 0.5px; flex: 1; }
+  .search-box { background: var(--card2); border: 1px solid var(--border); border-radius: 6px; padding: 7px 12px; font-size: 13px; color: var(--text); font-family: 'Barlow', sans-serif; width: 200px; outline: none; }
+  .search-box:focus { border-color: var(--orange); }
+  .search-box::placeholder { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; }
+  th { background: var(--card2); padding: 10px 16px; text-align: left; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); font-weight: 600; }
+  td { padding: 11px 16px; font-size: 13px; border-bottom: 1px solid rgba(46,46,46,0.6); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,107,0,0.03); }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-orange { background: rgba(255,107,0,0.15); color: var(--orange); }
+  .badge-green { background: rgba(34,197,94,0.15); color: var(--green); }
+  .badge-red { background: rgba(239,68,68,0.15); color: var(--red); }
+  .badge-blue { background: rgba(59,130,246,0.15); color: var(--blue); }
+  .badge-purple { background: rgba(139,92,246,0.15); color: var(--purple); }
+  .badge-muted { background: rgba(136,136,136,0.15); color: var(--muted); }
+  .badge-gold { background: rgba(245,158,11,0.15); color: var(--gold); }
+
+  /* FORM MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 1000; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal { background: var(--dark); border: 1px solid var(--border); border-radius: 12px; width: 640px; max-height: 85vh; overflow-y: auto; transform: scale(0.95); transition: transform 0.2s; }
+  .modal-overlay.open .modal { transform: scale(1); }
+  .modal-head { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--dark); z-index: 2; }
+  .modal-title { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 700; letter-spacing: 0.5px; }
+  .modal-close { background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; padding: 4px 8px; border-radius: 4px; }
+  .modal-close:hover { color: var(--text); background: var(--card2); }
+  .modal-body { padding: 24px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-grid.full { grid-template-columns: 1fr; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.span2 { grid-column: span 2; }
+  label { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .form-control { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 9px 12px; font-size: 13px; color: var(--text); font-family: 'Barlow', sans-serif; outline: none; transition: border-color 0.15s; }
+  .form-control:focus { border-color: var(--orange); }
+  .form-control option { background: var(--card); }
+  .modal-foot { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; position: sticky; bottom: 0; background: var(--dark); }
+
+  /* FLOW DIAGRAM */
+  .flow-diagram { display: flex; flex-direction: column; align-items: center; gap: 0; max-width: 600px; margin: 0 auto; }
+  .flow-step { display: flex; align-items: center; gap: 0; width: 100%; }
+  .flow-node { flex: 1; border-radius: 10px; padding: 14px 20px; display: flex; align-items: center; gap: 12px; position: relative; }
+  .flow-num { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0; background: rgba(255,255,255,0.15); }
+  .flow-text h4 { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: 0.5px; }
+  .flow-text p { font-size: 12px; opacity: 0.75; }
+  .flow-arrow { display: flex; justify-content: center; padding: 4px 0; color: var(--muted); font-size: 18px; }
+  .flow-node.lead { background: rgba(59,130,246,0.2); border: 1px solid rgba(59,130,246,0.4); }
+  .flow-node.activity { background: rgba(20,184,166,0.2); border: 1px solid rgba(20,184,166,0.4); }
+  .flow-node.convert { background: rgba(245,158,11,0.2); border: 1px solid rgba(245,158,11,0.4); }
+  .flow-node.deal { background: rgba(59,130,246,0.2); border: 1px solid rgba(59,130,246,0.4); }
+  .flow-node.followup { background: rgba(139,92,246,0.2); border: 1px solid rgba(139,92,246,0.4); }
+  .flow-node.closure { background: rgba(34,197,94,0.2); border: 1px solid rgba(34,197,94,0.4); }
+  .flow-node.user { background: rgba(255,107,0,0.2); border: 1px solid rgba(255,107,0,0.4); }
+  .flow-db { background: var(--card2); border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; }
+
+  /* SECTION HEADERS */
+  .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .section-title { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: 0.5px; }
+  .section-line { flex: 1; height: 1px; background: var(--border); }
+
+  /* ACTIVITIES */
+  .activity-list { display: flex; flex-direction: column; gap: 10px; }
+  .activity-item { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; }
+  .activity-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .act-call { background: rgba(59,130,246,0.15); }
+  .act-meeting { background: rgba(139,92,246,0.15); }
+  .act-email { background: rgba(245,158,11,0.15); }
+  .activity-content { flex: 1; }
+  .activity-title { font-size: 13px; font-weight: 600; }
+  .activity-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .activity-outcome { font-size: 12px; font-weight: 600; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .stats-grid { grid-template-columns: repeat(2,1fr); }
+    .pipeline { grid-template-columns: repeat(2,1fr); }
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-text">KTM CRM</div>
+    <div class="logo-sub">Sales Platform</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Overview</div>
+    <div class="nav-item active" onclick="showView('dashboard',this)"><span class="icon">⊞</span> Dashboard</div>
+    <div class="nav-item" onclick="showView('flow',this)"><span class="icon">⟶</span> CRM Flow</div>
+
+    <div class="nav-section" style="margin-top:8px">Leads</div>
+    <div class="nav-item" onclick="showView('leads',this)"><span class="icon">◎</span> Leads <span class="nav-badge">8</span></div>
+    <div class="nav-item" onclick="showView('activities',this)"><span class="icon">◷</span> Activities</div>
+
+    <div class="nav-section" style="margin-top:8px">Sales</div>
+    <div class="nav-item" onclick="showView('inquiries',this)"><span class="icon">◈</span> Inquiries</div>
+    <div class="nav-item" onclick="showView('accounts',this)"><span class="icon">⊡</span> Accounts</div>
+    <div class="nav-item" onclick="showView('contacts',this)"><span class="icon">◉</span> Contacts</div>
+  </nav>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <button class="btn btn-outline btn-sm" onclick="openModal('addLead')">+ New Lead</button>
+    <button class="btn btn-primary btn-sm" onclick="openModal('addInquiry')">+ New Inquiry</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="view active" id="view-dashboard">
+    <div class="stats-grid">
+      <div class="stat-card orange">
+        <div class="stat-label">Total Leads</div>
+        <div class="stat-value" style="color:var(--orange)">24</div>
+        <div class="stat-change">↑ 6 this month</div>
+        <div class="stat-icon">◎</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Closed Won</div>
+        <div class="stat-value" style="color:var(--green)">11</div>
+        <div class="stat-change">↑ 3 this month</div>
+        <div class="stat-icon">✓</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-label">Active Inquiries</div>
+        <div class="stat-value" style="color:var(--blue)">18</div>
+        <div class="stat-change">↑ 4 this week</div>
+        <div class="stat-icon">◈</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-label">Pipeline Value</div>
+        <div class="stat-value" style="color:var(--purple); font-size:26px;">₹48.2L</div>
+        <div class="stat-change">↑ ₹6.4L this month</div>
+        <div class="stat-icon">₹</div>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <div class="section-title">INQUIRY PIPELINE</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="pipeline">
+      <div class="pipeline-col">
+        <div class="pipeline-header req">Requirement <span class="pipeline-count">5</span></div>
+        <div class="pipeline-body">
+          <div class="deal-card"><div class="deal-name">Sharma Motors</div><div class="deal-meta"><span>Duke 390</span><span class="deal-amount">₹2.8L</span></div></div>
+          <div class="deal-card"><div class="deal-name">Patel Enterprises</div><div class="deal-meta"><span>RC 390</span><span class="deal-amount">₹3.2L</span></div></div>
+          <div class="deal-card"><div class="deal-name">Singh Auto</div><div class="deal-meta"><span>Duke 250</span><span class="deal-amount">₹1.9L</span></div></div>
+        </div>
+      </div>
+      <div class="pipeline-col">
+        <div class="pipeline-header quot">Quotation <span class="pipeline-count">6</span></div>
+        <div class="pipeline-body">
+          <div class="deal-card"><div class="deal-name">MK Bikes</div><div class="deal-meta"><span>Adventure 390</span><span class="deal-amount">₹4.1L</span></div></div>
+          <div class="deal-card"><div class="deal-name">Rajesh Auto</div><div class="deal-meta"><span>Duke 390 x3</span><span class="deal-amount">₹8.4L</span></div></div>
+          <div class="deal-card"><div class="deal-name">City Motors</div><div class="deal-meta"><span>RC 200</span><span class="deal-amount">₹1.85L</span></div></div>
+        </div>
+      </div>
+      <div class="pipeline-col">
+        <div class="pipeline-header won">Closed Won <span class="pipeline-count">4</span></div>
+        <div class="pipeline-body">
+          <div class="deal-card"><div class="deal-name">Verma Dealers</div><div class="deal-meta"><span>Duke 390 x5</span><span class="deal-amount">₹14L</span></div></div>
+          <div class="deal-card"><div class="deal-name">G Brothers</div><div class="deal-meta"><span>Adventure 390 x2</span><span class="deal-amount">₹8.2L</span></div></div>
+        </div>
+      </div>
+      <div class="pipeline-col">
+        <div class="pipeline-header lost">Closed Lost <span class="pipeline-count">3</span></div>
+        <div class="pipeline-body">
+          <div class="deal-card"><div class="deal-name">Mehta Motors</div><div class="deal-meta"><span>Price</span><span class="deal-amount">₹2.1L</span></div></div>
+          <div class="deal-card"><div class="deal-name">North Auto</div><div class="deal-meta"><span>Delivery</span><span class="deal-amount">₹1.6L</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CRM FLOW -->
+  <div class="view" id="view-flow">
+    <div class="section-header"><div class="section-title">CRM DATA FLOW</div><div class="section-line"></div></div>
+    <div class="flow-diagram">
+      <div class="flow-step"><div class="flow-node user"><div class="flow-num">👤</div><div class="flow-text"><h4>USER</h4><p>Sales Person / Admin</p></div></div></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-step">
+        <div class="flow-node lead" style="flex:1"><div class="flow-num" style="background:rgba(59,130,246,0.3)">1</div><div class="flow-text"><h4>LEAD MANAGEMENT</h4><p>Create / Edit / View Leads</p></div></div>
+        <div style="display:flex;align-items:center;gap:8px;padding:0 16px"><span style="font-size:11px;color:var(--muted)">Store Lead →</span><div class="flow-db" style="color:var(--blue)">LEADS DB</div></div>
+      </div>
+      <div class="flow-arrow">↓ <span style="font-size:11px;color:var(--muted);margin-left:4px">Lead Created</span></div>
+      <div class="flow-step">
+        <div class="flow-node activity" style="flex:1"><div class="flow-num" style="background:rgba(20,184,166,0.3)">2</div><div class="flow-text"><h4>ACTIVITY TRACKING</h4><p>Add Calls, Meetings, Emails</p></div></div>
+        <div style="display:flex;align-items:center;gap:8px;padding:0 16px"><span style="font-size:11px;color:var(--muted)">Store Activity →</span><div class="flow-db" style="color:var(--teal)">ACTIVITIES DB</div></div>
+      </div>
+      <div class="flow-arrow">↓ <span style="font-size:11px;color:var(--muted);margin-left:4px">Qualified Lead</span></div>
+      <div class="flow-step">
+        <div class="flow-node convert" style="flex:1"><div class="flow-num" style="background:rgba(245,158,11,0.3)">3</div><div class="flow-text"><h4>CONVERT LEAD</h4><p>Convert → Account + Contact + Deal</p></div></div>
+      </div>
+      <div style="display:flex;justify-content:center;gap:32px;padding:8px 0">
+        <div class="flow-db" style="color:var(--green)">ACCOUNTS DB</div>
+        <div class="flow-db" style="color:var(--purple)">CONTACTS DB</div>
+        <div class="flow-db" style="color:var(--red)">DEALS DB</div>
+      </div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-step">
+        <div class="flow-node deal" style="flex:1"><div class="flow-num" style="background:rgba(59,130,246,0.3)">4</div><div class="flow-text"><h4>DEAL MANAGEMENT</h4><p>Update Stage, Amount, Product</p></div></div>
+      </div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-step">
+        <div class="flow-node followup" style="flex:1"><div class="flow-num" style="background:rgba(139,92,246,0.3)">5</div><div class="flow-text"><h4>FOLLOW-UPS</h4><p>Schedule & Track Follow-ups</p></div></div>
+        <div style="display:flex;align-items:center;gap:8px;padding:0 16px"><span style="font-size:11px;color:var(--muted)">← Log Follow-up</span><div class="flow-db" style="color:var(--teal)">ACTIVITIES DB</div></div>
+      </div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-step">
+        <div class="flow-node closure" style="flex:1"><div class="flow-num" style="background:rgba(34,197,94,0.3)">6</div><div class="flow-text"><h4>CLOSURE</h4><p>Closed Won ✓ / Closed Lost ✗</p></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEADS TABLE -->
+  <div class="view" id="view-leads">
+    <div class="table-container">
+      <div class="table-header">
+        <div class="table-title">LEADS</div>
+        <input type="text" class="search-box" placeholder="🔍  Search leads..." oninput="filterTable(this,'leads-table')">
+        <button class="btn btn-primary btn-sm" onclick="openModal('addLead')">+ Add Lead</button>
+      </div>
+      <table id="leads-table">
+        <thead><tr><th>Company</th><th>Contact</th><th>Type</th><th>Industry</th><th>Sub-Segment</th><th>Source</th><th>Status</th><th>Exp. Inquiry</th><th>Next Followup</th></tr></thead>
+        <tbody>
+          <tr><td>Sharma Bikes</td><td>Rahul Sharma</td><td><span class="badge badge-blue">Pvt Ltd</span></td><td>Automotive</td><td>Dealer</td><td><span class="badge badge-muted">Self-Generated</span></td><td><span class="badge badge-orange">Contacted</span></td><td>25 Mar 2026</td><td>28 Mar 2026</td></tr>
+          <tr><td>Patel Motors</td><td>Suresh Patel</td><td><span class="badge badge-purple">Proprietary</span></td><td>Retail</td><td>Showroom</td><td><span class="badge badge-blue">Data Team</span></td><td><span class="badge badge-muted">Not Contacted</span></td><td>27 Mar 2026</td><td>27 Mar 2026</td></tr>
+          <tr><td>Singh Auto</td><td>Gurpreet Singh</td><td><span class="badge badge-green">Public Ltd</span></td><td>Automotive</td><td>Fleet</td><td><span class="badge badge-gold">Management</span></td><td><span class="badge badge-orange">Contacted</span></td><td>30 Mar 2026</td><td>29 Mar 2026</td></tr>
+          <tr><td>Mehta Enterprises</td><td>Vijay Mehta</td><td><span class="badge badge-blue">Pvt Ltd</span></td><td>Corporate</td><td>Enterprise</td><td><span class="badge badge-muted">Client Ref</span></td><td><span class="badge badge-red">Junk</span></td><td>—</td><td>—</td></tr>
+          <tr><td>Verma Dealers</td><td>Anita Verma</td><td><span class="badge badge-purple">Proprietary</span></td><td>Automotive</td><td>Dealer</td><td><span class="badge badge-muted">Self-Generated</span></td><td><span class="badge badge-orange">Contacted</span></td><td>1 Apr 2026</td><td>31 Mar 2026</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ACTIVITIES -->
+  <div class="view" id="view-activities">
+    <div class="section-header"><div class="section-title">ACTIVITIES</div><div class="section-line"></div>
+      <button class="btn btn-primary btn-sm" onclick="openModal('addActivity')">+ Log Activity</button>
+    </div>
+    <div class="activity-list">
+      <div class="activity-item">
+        <div class="activity-icon act-call">📞</div>
+        <div class="activity-content">
+          <div class="activity-title">Call — Rahul Sharma (Sharma Bikes)</div>
+          <div class="activity-meta">23 Mar 2026 · Rahul Kumar · Purpose: Inquiry Generation</div>
+        </div>
+        <div class="activity-outcome" style="color:var(--green)">Inquiry Received</div>
+      </div>
+      <div class="activity-item">
+        <div class="activity-icon act-meeting">🤝</div>
+        <div class="activity-content">
+          <div class="activity-title">Meeting — Suresh Patel (Patel Motors)</div>
+          <div class="activity-meta">22 Mar 2026 · Priya Joshi · Purpose: Negotiation</div>
+        </div>
+        <div class="activity-outcome" style="color:var(--gold)">Order Received</div>
+      </div>
+      <div class="activity-item">
+        <div class="activity-icon act-email">✉️</div>
+        <div class="activity-content">
+          <div class="activity-title">Email — Gurpreet Singh (Singh Auto)</div>
+          <div class="activity-meta">21 Mar 2026 · Rahul Kumar · Purpose: Payment</div>
+        </div>
+        <div class="activity-outcome" style="color:var(--blue)">Payment Received</div>
+      </div>
+      <div class="activity-item">
+        <div class="activity-icon act-call">📞</div>
+        <div class="activity-content">
+          <div class="activity-title">Call — Anita Verma (Verma Dealers)</div>
+          <div class="activity-meta">20 Mar 2026 · Sneha Rao · Purpose: Inquiry Generation</div>
+        </div>
+        <div class="activity-outcome" style="color:var(--muted)">Other</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INQUIRIES TABLE -->
+  <div class="view" id="view-inquiries">
+    <div class="table-container">
+      <div class="table-header">
+        <div class="table-title">INQUIRIES</div>
+        <input type="text" class="search-box" placeholder="🔍  Search..." oninput="filterTable(this,'inq-table')">
+        <button class="btn btn-primary btn-sm" onclick="openModal('addInquiry')">+ Add Inquiry</button>
+      </div>
+      <table id="inq-table">
+        <thead><tr><th>Company</th><th>Product</th><th>Qty</th><th>Amount</th><th>Stage</th><th>Probability</th><th>Financing</th><th>Next Followup</th><th>Exp. Closure</th></tr></thead>
+        <tbody>
+          <tr><td>Sharma Bikes</td><td>Duke 390</td><td>2</td><td>₹5.6L</td><td><span class="badge badge-blue">Requirement</span></td><td><span class="badge badge-green">High</span></td><td>Self</td><td>25 Mar</td><td>15 Apr</td></tr>
+          <tr><td>Patel Motors</td><td>RC 390</td><td>1</td><td>₹3.2L</td><td><span class="badge badge-gold">Quotation</span></td><td><span class="badge badge-gold">Medium</span></td><td>Bank</td><td>27 Mar</td><td>10 Apr</td></tr>
+          <tr><td>Singh Auto</td><td>Adventure 390</td><td>3</td><td>₹12.3L</td><td><span class="badge badge-gold">Quotation</span></td><td><span class="badge badge-green">High</span></td><td>Bank</td><td>26 Mar</td><td>5 Apr</td></tr>
+          <tr><td>Verma Dealers</td><td>Duke 390</td><td>5</td><td>₹14L</td><td><span class="badge badge-green">Closed Won</span></td><td><span class="badge badge-green">High</span></td><td>Self</td><td>—</td><td>—</td></tr>
+          <tr><td>Mehta Motors</td><td>Duke 200</td><td>1</td><td>₹2.1L</td><td><span class="badge badge-red">Closed Lost</span></td><td><span class="badge badge-muted">Low</span></td><td>—</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ACCOUNTS TABLE -->
+  <div class="view" id="view-accounts">
+    <div class="table-container">
+      <div class="table-header">
+        <div class="table-title">ACCOUNTS</div>
+        <input type="text" class="search-box" placeholder="🔍  Search..." oninput="filterTable(this,'acc-table')">
+        <button class="btn btn-primary btn-sm" onclick="openModal('addAccount')">+ Add Account</button>
+      </div>
+      <table id="acc-table">
+        <thead><tr><th>Company</th><th>Type</th><th>State</th><th>City</th><th>Total M/C</th><th>KTM Count</th><th>Product App</th><th>Decision Maker</th><th>Brands</th></tr></thead>
+        <tbody>
+          <tr><td>Sharma Bikes Pvt Ltd</td><td><span class="badge badge-blue">Pvt Ltd</span></td><td>Gujarat</td><td>Surat</td><td>45</td><td>12</td><td>Dealer</td><td>Owner</td><td>KTM, Hero</td></tr>
+          <tr><td>Patel Motors</td><td><span class="badge badge-purple">Proprietary</span></td><td>Rajasthan</td><td>Jaipur</td><td>30</td><td>8</td><td>Showroom</td><td>Professional</td><td>KTM, Bajaj</td></tr>
+          <tr><td>Singh Auto Ltd</td><td><span class="badge badge-green">Public Ltd</span></td><td>Punjab</td><td>Chandigarh</td><td>80</td><td>25</td><td>Fleet</td><td>Owner</td><td>KTM, Honda</td></tr>
+          <tr><td>Verma Dealers</td><td><span class="badge badge-purple">Proprietary</span></td><td>Maharashtra</td><td>Pune</td><td>60</td><td>18</td><td>Dealer</td><td>Owner</td><td>KTM, Yamaha</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CONTACTS TABLE -->
+  <div class="view" id="view-contacts">
+    <div class="table-container">
+      <div class="table-header">
+        <div class="table-title">CONTACTS</div>
+        <input type="text" class="search-box" placeholder="🔍  Search..." oninput="filterTable(this,'con-table')">
+        <button class="btn btn-primary btn-sm" onclick="openModal('addContact')">+ Add Contact</button>
+      </div>
+      <table id="con-table">
+        <thead><tr><th>Name</th><th>Title</th><th>Company</th><th>Email</th><th>Phone</th></tr></thead>
+        <tbody>
+          <tr><td>Rahul Sharma</td><td>Owner</td><td>Sharma Bikes Pvt Ltd</td><td>rahul@sharmabikes.com</td><td>+91 98765 43210</td></tr>
+          <tr><td>Suresh Patel</td><td>Manager</td><td>Patel Motors</td><td>suresh@patelmotors.in</td><td>+91 93456 78901</td></tr>
+          <tr><td>Gurpreet Singh</td><td>Director</td><td>Singh Auto Ltd</td><td>gurpreet@singhauto.com</td><td>+91 99887 65432</td></tr>
+          <tr><td>Anita Verma</td><td>Owner</td><td>Verma Dealers</td><td>anita@vermadealers.in</td><td>+91 91234 56789</td></tr>
+          <tr><td>Vijay Mehta</td><td>CEO</td><td>Mehta Enterprises</td><td>vijay@mehtaent.com</td><td>+91 87654 32198</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+
+<!-- ADD LEAD MODAL -->
+<div class="modal-overlay" id="modal-addLead">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">➕ ADD NEW LEAD</div><button class="modal-close" onclick="closeModal('addLead')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Lead Owner</label><input class="form-control" placeholder="Assigned to"></div>
+        <div class="form-group"><label>Company</label><input class="form-control" placeholder="Company name"></div>
+        <div class="form-group"><label>Type</label><select class="form-control"><option>Proprietary</option><option>Pvt Ltd</option><option>Public Ltd</option><option>Government</option><option>PSU</option></select></div>
+        <div class="form-group"><label>Industry Segment</label><select class="form-control"><option>Automotive</option><option>Retail</option><option>Corporate</option><option>Government</option></select></div>
+        <div class="form-group"><label>Sub-Segment</label><select class="form-control"><option>Dealer</option><option>Showroom</option><option>Fleet</option><option>Enterprise</option></select></div>
+        <div class="form-group"><label>Contact Name</label><input class="form-control" placeholder="Contact person"></div>
+        <div class="form-group"><label>Number</label><input class="form-control" type="tel" placeholder="+91 XXXXX XXXXX"></div>
+        <div class="form-group"><label>State</label><select class="form-control"><option>Gujarat</option><option>Maharashtra</option><option>Rajasthan</option><option>Punjab</option><option>Delhi</option></select></div>
+        <div class="form-group"><label>City</label><select class="form-control"><option>Surat</option><option>Ahmedabad</option><option>Mumbai</option><option>Pune</option><option>Jaipur</option></select></div>
+        <div class="form-group"><label>Area</label><input class="form-control" placeholder="Area"></div>
+        <div class="form-group"><label>Source</label><select class="form-control"><option>Self-Generated</option><option>Data Team</option><option>Management</option><option>Client Ref</option></select></div>
+        <div class="form-group"><label>Status</label><select class="form-control"><option>Not Contacted</option><option>Contacted</option><option>Junk</option></select></div>
+        <div class="form-group"><label>Expected Inquiry Date</label><input class="form-control" type="date"></div>
+        <div class="form-group"><label>Next Followup Date</label><input class="form-control" type="date"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('addLead')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('addLead')">Save Lead</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD INQUIRY MODAL -->
+<div class="modal-overlay" id="modal-addInquiry">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">➕ ADD INQUIRY</div><button class="modal-close" onclick="closeModal('addInquiry')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Deal Owner</label><input class="form-control" placeholder="Assigned to"></div>
+        <div class="form-group"><label>Company</label><select class="form-control"><option>Sharma Bikes Pvt Ltd</option><option>Patel Motors</option><option>Singh Auto Ltd</option><option>Verma Dealers</option></select></div>
+        <div class="form-group"><label>Contacts</label><select class="form-control"><option>Rahul Sharma</option><option>Suresh Patel</option><option>Gurpreet Singh</option><option>Anita Verma</option></select></div>
+        <div class="form-group"><label>Segment</label><input class="form-control" placeholder="Segment"></div>
+        <div class="form-group"><label>Products</label><select class="form-control"><option>Duke 200</option><option>Duke 250</option><option>Duke 390</option><option>RC 200</option><option>RC 390</option><option>Adventure 390</option></select></div>
+        <div class="form-group"><label>Quantity</label><input class="form-control" type="number" placeholder="Qty" min="1"></div>
+        <div class="form-group"><label>Amount</label><input class="form-control" type="number" placeholder="₹ Amount"></div>
+        <div class="form-group"><label>Stage</label><select class="form-control"><option>Requirement</option><option>Quotation</option><option>Closed Won</option><option>Closed Lost</option></select></div>
+        <div class="form-group"><label>Probability</label><select class="form-control"><option>High</option><option>Medium</option><option>Low</option></select></div>
+        <div class="form-group"><label>Financing</label><select class="form-control"><option>Self</option><option>Bank</option></select></div>
+        <div class="form-group"><label>Next Followup Date</label><input class="form-control" type="date"></div>
+        <div class="form-group"><label>Expected Closure</label><input class="form-control" type="date"></div>
+        <div class="form-group"><label>Lost to?</label><input class="form-control" placeholder="Competitor name (if lost)"></div>
+        <div class="form-group"><label>Lost Reasons</label><select class="form-control"><option>—</option><option>Price</option><option>Preferences</option><option>Technical</option><option>Delivery</option><option>Policy</option></select></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('addInquiry')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('addInquiry')">Save Inquiry</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD ACTIVITY MODAL -->
+<div class="modal-overlay" id="modal-addActivity">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">📋 LOG ACTIVITY</div><button class="modal-close" onclick="closeModal('addActivity')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Title</label><input class="form-control" placeholder="Activity title"></div>
+        <div class="form-group"><label>Type</label><select class="form-control"><option>Visit</option><option>Call</option></select></div>
+        <div class="form-group"><label>Company</label><select class="form-control"><option>Sharma Bikes Pvt Ltd</option><option>Patel Motors</option><option>Singh Auto Ltd</option></select></div>
+        <div class="form-group"><label>Purpose</label><select class="form-control"><option>Inquiry Generation</option><option>Negotiation</option><option>Payment</option><option>Other</option></select></div>
+        <div class="form-group"><label>From</label><input class="form-control" type="date"></div>
+        <div class="form-group"><label>To</label><input class="form-control" type="date"></div>
+        <div class="form-group"><label>Outcome</label><select class="form-control"><option>Inquiry Received</option><option>Order Received</option><option>Payment Received</option><option>Other</option></select></div>
+        <div class="form-group span2"><label>Description</label><textarea class="form-control" rows="3" placeholder="Activity notes..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('addActivity')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('addActivity')">Log Activity</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD ACCOUNT MODAL -->
+<div class="modal-overlay" id="modal-addAccount">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">🏢 ADD ACCOUNT</div><button class="modal-close" onclick="closeModal('addAccount')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Owner</label><input class="form-control" placeholder="Account owner"></div>
+        <div class="form-group"><label>Company</label><input class="form-control" placeholder="Company name"></div>
+        <div class="form-group"><label>Parent Company</label><select class="form-control"><option>—</option><option>Sharma Bikes Pvt Ltd</option></select></div>
+        <div class="form-group"><label>Type</label><select class="form-control"><option>Proprietary</option><option>Pvt Ltd</option><option>Public Ltd</option><option>Government</option><option>PSU</option></select></div>
+        <div class="form-group"><label>State</label><select class="form-control"><option>Gujarat</option><option>Maharashtra</option><option>Rajasthan</option></select></div>
+        <div class="form-group"><label>City</label><select class="form-control"><option>Surat</option><option>Ahmedabad</option><option>Mumbai</option></select></div>
+        <div class="form-group"><label>Area</label><input class="form-control" placeholder="Area"></div>
+        <div class="form-group"><label>Industrial Estate</label><input class="form-control" placeholder="Industrial estate"></div>
+        <div class="form-group"><label>Total M/C Count</label><input class="form-control" type="number" placeholder="0"></div>
+        <div class="form-group"><label>KTM Count</label><input class="form-control" type="number" placeholder="0"></div>
+        <div class="form-group"><label>Brands</label><select class="form-control"><option>KTM</option><option>KTM, Hero</option><option>KTM, Bajaj</option><option>KTM, Honda</option></select></div>
+        <div class="form-group"><label>Product Application</label><select class="form-control"><option>Dealer</option><option>Showroom</option><option>Fleet</option></select></div>
+        <div class="form-group"><label>Decision Maker</label><select class="form-control"><option>Owner</option><option>Professional</option></select></div>
+        <div class="form-group"><label>Website</label><input class="form-control" placeholder="https://"></div>
+        <div class="form-group"><label>Phone</label><input class="form-control" type="tel" placeholder="+91 XXXXX XXXXX"></div>
+        <div class="form-group span2"><label>GST</label><input class="form-control" placeholder="GST Number"></div>
+        <div class="form-group span2"><label>Billing Address</label><textarea class="form-control" rows="2" placeholder="Full address"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('addAccount')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('addAccount')">Save Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD CONTACT MODAL -->
+<div class="modal-overlay" id="modal-addContact">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">👤 ADD CONTACT</div><button class="modal-close" onclick="closeModal('addContact')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Owner</label><input class="form-control" placeholder="Contact owner"></div>
+        <div class="form-group"><label>Name</label><input class="form-control" placeholder="Full name"></div>
+        <div class="form-group"><label>Title</label><input class="form-control" placeholder="Job title"></div>
+        <div class="form-group"><label>Company</label><select class="form-control"><option>Sharma Bikes Pvt Ltd</option><option>Patel Motors</option><option>Singh Auto Ltd</option></select></div>
+        <div class="form-group"><label>Email</label><input class="form-control" type="email" placeholder="email@company.com"></div>
+        <div class="form-group"><label>Phone</label><input class="form-control" type="tel" placeholder="+91 XXXXX XXXXX"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('addContact')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('addContact')">Save Contact</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function showView(id, el) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('view-' + id).classList.add('active');
+    if (el) el.classList.add('active');
+    const titles = { dashboard: 'Dashboard', flow: 'CRM Flow Diagram', leads: 'Leads', activities: 'Activities', inquiries: 'Inquiries', accounts: 'Accounts', contacts: 'Contacts' };
+    document.getElementById('topbar-title').textContent = titles[id] || id;
+  }
+
+  function openModal(id) {
+    document.getElementById('modal-' + id).classList.add('open');
+  }
+
+  function closeModal(id) {
+    document.getElementById('modal-' + id).classList.remove('open');
+  }
+
+  // Close modal on overlay click
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === this) this.classList.remove('open');
+    });
+  });
+
+  function filterTable(input, tableId) {
+    const val = input.value.toLowerCase();
+    document.querySelectorAll(`#${tableId} tbody tr`).forEach(row => {
+      row.style.display = row.textContent.toLowerCase().includes(val) ? '' : 'none';
+    });
+  }
+</script>
+</body>
+</html>
